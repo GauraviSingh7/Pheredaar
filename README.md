@@ -24,11 +24,33 @@ Target ecosystem: **Python repositories only** (Flask / FastAPI / Django).
 
 ## Status
 
-Phase 1 — in progress. See [the build phases](#build-phases) below.
+**Phase 1 complete.** Scan, dedupe and the eval harness work; no LLM is involved yet.
 
 Measured results live in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and are produced solely
 by the `shipcheck eval` command. **No number appears in this README that the eval harness has
 not measured.** Where a figure has not yet been measured, it says so.
+
+### The Phase 1 baseline
+
+Three pinned scanners against the labelled corpus in `tests/eval/`, 8 repositories,
+13 labelled findings, no LLM:
+
+| | Tolerant (±3 lines) | Strict (exact line) |
+|---|---|---|
+| Findings reported | 49 | 49 |
+| True / false positives | 12 / 37 | 12 / 37 |
+| False negatives | 1 | 1 |
+| **Precision** | **24.5%** | **24.5%** |
+| **Recall** | **92.3%** | **92.3%** |
+
+**Roughly three in four raw findings are false positives.** That is the number Phase 2's
+triage has to beat, and the reason triage exists at all. The single false negative is a
+password inside a connection string, which entropy-based secret detection cannot see; it is
+kept in the corpus deliberately rather than removed to improve the figure.
+
+Read `docs/BENCHMARKS.md` for the per-repository breakdown and for the limitations of these
+figures — in particular that findings are matched to labels by location alone, which
+flatters precision.
 
 ## Build phases
 

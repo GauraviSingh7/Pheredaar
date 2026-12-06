@@ -199,7 +199,7 @@ def test_a_repo_path_containing_a_space_stays_one_argument():
     # must not split the mount into two arguments.
     spaced = REPO.parent / "my target repo"
     mount = flag_value(argv(repo_path=spaced), "-v")
-    assert mount == f"{spaced}:/src:ro"
+    assert mount == f"{spaced.as_posix()}:/src:ro"
     assert sum(1 for a in argv(repo_path=spaced) if "my target repo" in a) == 1
 
 
@@ -245,13 +245,13 @@ def test_every_scanner_image_is_digest_pinned(image):
 def test_extra_mounts_are_added_read_only_by_default():
     rules = REPO.parent / "rules"
     args = argv(extra_mounts=((rules, "/rules"),))
-    assert f"{rules}:/rules:ro" in args
+    assert f"{rules.as_posix()}:/rules:ro" in args
 
 
 def test_an_extra_mount_can_be_made_writable_explicitly():
     cache = REPO.parent / "cache"
     args = argv(extra_mounts=((cache, "/cache", "rw"),))
-    assert f"{cache}:/cache:rw" in args
+    assert f"{cache.as_posix()}:/cache:rw" in args
 
 
 def test_a_relative_extra_mount_is_refused():
@@ -268,4 +268,30 @@ def test_an_extra_mount_cannot_shadow_the_source():
 
 def test_the_source_mount_is_still_present_alongside_extras():
     args = argv(extra_mounts=((REPO.parent / "rules", "/rules"),))
-    assert f"{REPO}:/src:ro" in args
+    assert f"{REPO.as_posix()}:/src:ro" in args
+
+
+# ── mount paths must be POSIX, even on Windows ─────────────────────────────
+
+
+def test_mount_paths_use_forward_slashes():
+    """
+    Found by running it, not by reading it. str(Path) on Windows yields a
+    backslash path, and Docker Desktop handles that inconsistently: a read-only
+    mount worked, while a WRITABLE one silently wrote nowhere -- the container
+    saw its own files and the host directory stayed empty. A mount that is
+    silently a no-op is the worst possible failure mode for a sandbox.
+    """
+    mount = flag_value(argv(), "-v")
+    assert chr(92) not in mount, f"backslashes in mount spec: {mount!r}"
+
+
+def test_extra_mount_paths_also_use_forward_slashes():
+    rules = REPO.parent / "rules"
+    args = argv(extra_mounts=((rules, "/rules"),))
+    assert not any(chr(92) in a for a in args if ":/rules:" in a)
+
+
+def test_the_mount_spec_still_ends_with_the_container_path_and_mode():
+    # Rewriting separators must not disturb the `host:container:mode` shape.
+    assert flag_value(argv(), "-v").endswith(":/src:ro")

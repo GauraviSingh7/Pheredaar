@@ -137,3 +137,49 @@ def test_help_describes_the_command():
     result = runner.invoke(cli.app, ["--help"])
     assert result.exit_code == 0
     assert "eval" in result.output
+
+
+def test_rules_sync_is_available():
+    result = runner.invoke(cli.app, ["rules", "--help"])
+    assert result.exit_code == 0
+    assert "sync" in result.output
+
+
+def test_rules_sync_reports_a_bad_lock_clearly(tmp_path):
+    bad = tmp_path / "rules.lock"
+    bad.write_text("commit = main\n", encoding="utf-8")
+    result = runner.invoke(
+        cli.app, ["rules", "sync", "--lock", str(bad), "--target", str(tmp_path / "r")]
+    )
+    assert result.exit_code != 0
+    assert "failed" in result.output.lower()
+
+
+# ── commands must be registered before the app runs ─────────────────────────
+
+
+def test_every_command_is_reachable_when_run_as_a_script():
+    """
+    Found by running it. `record-golden` was defined BELOW the
+    `if __name__ == "__main__": app()` block, so running
+    `python -m shipcheck.cli` executed app() before the decorator had
+    registered the command -- "No such command".
+
+    Importing the module runs the whole file, so every in-process test passed
+    while the real CLI was broken. Only a subprocess reproduces it, which is
+    why this test spends one.
+    """
+    import subprocess
+    import sys
+
+    completed = subprocess.run(
+        [sys.executable, "-m", "shipcheck.cli", "--help"],
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr.decode("utf-8", "replace")
+    helptext = completed.stdout.decode("utf-8", "replace")
+
+    for command in ("eval", "record-golden", "rules"):
+        assert command in helptext, f"{command!r} missing from the real CLI's help"

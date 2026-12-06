@@ -20,6 +20,7 @@ uses everywhere else: the moment untrusted code is involved, egress stops.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from shipcheck.config import (
@@ -57,6 +58,12 @@ def semgrep_invocation(repo_path: Path, *, rules_dir: Path | None) -> ScanInvoca
             "--quiet",
             "--no-git-ignore",
             "--metrics=off",
+            # Measured: without this the scan takes 118s instead of 4.5s on a
+            # 12-line file. Semgrep contacts its servers for a version check,
+            # and under --network=none that connection has nothing to refuse
+            # it, so it hangs until the client gives up. Correct findings,
+            # exit 0, and a two-minute delay as the only symptom.
+            "--disable-version-check",
             SANDBOX.mount_point,
         ),
         repo_path=repo_path,
@@ -65,6 +72,10 @@ def semgrep_invocation(repo_path: Path, *, rules_dir: Path | None) -> ScanInvoca
             # Sending telemetry about someone's private repository is not ours
             # to do, and it would be egress from a phase that has none.
             "SEMGREP_SEND_METRICS": "off",
+            # The same version check, switched off by environment as well.
+            # Two independent switches for one network call that must not
+            # happen, because a hang here is invisible in the output.
+            "SEMGREP_ENABLE_VERSION_CHECK": "0",
             # The rootfs is read-only; semgrep needs a writable HOME.
             "HOME": "/tmp",
         },
@@ -132,6 +143,22 @@ PARSERS = {
 }
 
 
+# Sentinel exit codes for failures that never reached the scanner. They are
+# distinct from any real exit status so a report can tell "the scanner said no"
+# apart from "the scanner never ran".
+TIMEOUT_RETURNCODE = -9
+LAUNCH_FAILED_RETURNCODE = -2
+
+
+@dataclass(frozen=True)
+class RawOutput:
+    """One scanner's untouched output, plus how the process ended."""
+
+    stdout: bytes
+    returncode: int
+    stderr: str = ""
+
+
 class DockerScannerSuite:
     """Runs all three scanners in their pinned images.
 
@@ -153,27 +180,85 @@ class DockerScannerSuite:
             Source.TRIVY: trivy_invocation(repo_path, db_dir=self.db_dir),
         }
 
-    def scan(self, repo: CorpusRepo) -> Mapping[Source, ScanResult]:
+    def raw(self, repo_path: Path) -> Mapping[Source, RawOutput]:
+        """Run every scanner and return its output untouched.
+
+        This is the single place a scanner process is started. `scan` parses
+        what this returns, so there is exactly one code path to the sandbox and
+        a recorded golden is the same bytes a scan sees -- not a second,
+        slightly different invocation that happens to be spelled alike.
+        """
         import subprocess
 
         from shipcheck.scanners.docker_runner import build_argv
 
-        results: dict[Source, ScanResult] = {}
-        for source, invocation in self.invocations(repo.root.resolve()).items():
-            completed = subprocess.run(  # noqa: S603 - argv list, never a shell
-                build_argv(invocation),
-                capture_output=True,
-                timeout=SANDBOX.timeout_seconds,
-                check=False,
-            )
+        outputs: dict[Source, RawOutput] = {}
+        for source, invocation in self.invocations(Path(repo_path).resolve()).items():
             try:
-                results[source] = PARSERS[source](completed.stdout)
+                completed = subprocess.run(  # noqa: S603 - argv list, never a shell
+                    build_argv(invocation),
+                    capture_output=True,
+                    timeout=SANDBOX.timeout_seconds,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                # --rm means the breached container is reaped by Docker, which
+                # is the "kill on breach" the sandbox spec asks for. What
+                # matters here is that one pathological repo does not destroy
+                # the measurement of every other repo in the run.
+                outputs[source] = RawOutput(
+                    stdout=b"",
+                    returncode=TIMEOUT_RETURNCODE,
+                    stderr=f"timed out after {SANDBOX.timeout_seconds}s",
+                )
+                continue
+            except OSError as exc:
+                # docker missing from PATH, or unable to start. An operator
+                # problem, reported as one rather than as a traceback.
+                outputs[source] = RawOutput(
+                    stdout=b"",
+                    returncode=LAUNCH_FAILED_RETURNCODE,
+                    stderr=f"could not start docker: {exc}",
+                )
+                continue
+
+            outputs[source] = RawOutput(
+                stdout=completed.stdout,
+                returncode=completed.returncode,
+                stderr=completed.stderr.decode("utf-8", "replace")[:400],
+            )
+        return outputs
+
+    def scan(self, repo: CorpusRepo) -> Mapping[Source, ScanResult]:
+        results: dict[Source, ScanResult] = {}
+        for source, output in self.raw(repo.root).items():
+            try:
+                parsed = PARSERS[source](output.stdout)
             except Exception as exc:  # noqa: BLE001 - reported, never swallowed
                 results[source] = ScanResult(
                     findings=(),
                     errors=(
-                        f"could not read output (exit {completed.returncode}): {exc}; "
-                        f"stderr: {completed.stderr.decode('utf-8', 'replace')[:400]}",
+                        f"could not read output (exit {output.returncode}): {exc}; "
+                        f"stderr: {output.stderr}",
                     ),
                 )
+                continue
+
+            # A scanner that died may still have printed valid, empty JSON.
+            # Parsing it successfully would turn a crash into a clean bill of
+            # health, so the exit code is checked independently of the parse.
+            # All three scanners are invoked so that findings alone never set a
+            # non-zero status (gitleaks gets --exit-code=0; semgrep and trivy
+            # exit 0 with findings by default), which makes any non-zero exit a
+            # real failure rather than a signal.
+            if output.returncode != 0:
+                parsed = ScanResult(
+                    findings=parsed.findings,
+                    errors=(
+                        *parsed.errors,
+                        f"scanner exited {output.returncode} (findings may be "
+                        f"incomplete); stderr: {output.stderr}",
+                    ),
+                )
+            results[source] = parsed
         return results

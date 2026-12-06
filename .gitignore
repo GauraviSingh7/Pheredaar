@@ -28,3 +28,7 @@ tests/eval/.cache/
 .env
 .env.*
 !.env.example
+
+# Fetched Semgrep ruleset: pinned by rules.lock, never committed (see that
+# file for why). Run `shipcheck rules sync`.
+/rules/

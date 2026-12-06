@@ -43,7 +43,7 @@ def test_semgrep_never_fetches_rules_from_the_registry():
 def test_semgrep_uses_the_vendored_ruleset():
     args = build_argv(semgrep_invocation(REPO, rules_dir=RULES))
     assert any(a.startswith("--config") for a in args)
-    assert any(str(RULES) in a and a.endswith(":ro") for a in args)
+    assert any(RULES.as_posix() in a and a.endswith(":ro") for a in args)
 
 
 def test_semgrep_asks_for_json():
@@ -116,8 +116,11 @@ def test_trivy_never_downloads_its_database_during_a_scan():
 
 
 def test_trivy_uses_the_cached_database():
+    # .as_posix(), not str(): Docker Desktop treats a backslash host path
+    # inconsistently, and a mount it quietly ignores would mean scanning
+    # against no database at all.
     args = build_argv(trivy_invocation(REPO, db_dir=DB))
-    assert any(str(DB) in a for a in args)
+    assert any(DB.as_posix() in a for a in args)
 
 
 def test_trivy_reports_only_vulnerabilities():
@@ -182,3 +185,50 @@ def test_building_an_invocation_executes_nothing(invocation, monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", explode)
     assert build_argv(invocation())
+
+
+# ── phoning home into a dead network ────────────────────────────────────────
+
+
+def test_semgrep_does_not_check_for_new_versions():
+    """
+    Measured, not guessed: leaving this on cost **118 seconds per scan**.
+
+    Semgrep contacts its servers for a version check on startup. Under
+    `--network=none` that connection cannot fail fast -- there is no network to
+    refuse it -- so it hangs until the client gives up. On a 12-line file the
+    scan took 118s with the check enabled and 4.5s with it disabled.
+
+    This is the failure mode worth remembering: the sandbox was working
+    exactly as designed, the scan returned correct findings and exit 0, and
+    the only symptom was slowness. It burned the 300s wall-clock timeout on a
+    real corpus repo and took the eval run down with it.
+    """
+    args = build_argv(semgrep_invocation(REPO, rules_dir=RULES))
+    assert "--disable-version-check" in args
+
+
+def test_semgrep_disables_the_version_check_by_environment_too():
+    """Belt and braces: the flag and the variable are independent switches,
+    and a future image could rename either one."""
+    args = build_argv(semgrep_invocation(REPO, rules_dir=RULES))
+    assert "SEMGREP_ENABLE_VERSION_CHECK=0" in args
+
+
+@pytest.mark.parametrize(
+    "invocation",
+    [
+        lambda: semgrep_invocation(REPO, rules_dir=RULES),
+        lambda: gitleaks_invocation(REPO, scan_history=False),
+        lambda: trivy_invocation(REPO, db_dir=DB),
+    ],
+    ids=["semgrep", "gitleaks", "trivy"],
+)
+def test_no_scanner_is_allowed_network_access(invocation):
+    """The invariant the hang above hid behind: the scan phase has no egress.
+
+    Keeping this as its own test means a future scanner added with network
+    access on -- to make a version check "work" rather than disabling it --
+    fails here instead of quietly reintroducing egress.
+    """
+    assert "--network=none" in build_argv(invocation())

@@ -23,18 +23,67 @@ app = typer.Typer(
     ),
 )
 
+DEFAULT_GOLDEN = Path("tests/golden")
 DEFAULT_CORPUS = Path("tests/eval/corpus")
 DEFAULT_LABELS = Path("tests/eval/labels")
 DEFAULT_OUT = Path("docs/BENCHMARKS.md")
 DEFAULT_RULES = Path("rules")
-DEFAULT_DB = Path(".shipcheck/trivy-db")
+# Trivy's vulnerability database is ~1.8 GB on disk. It lives outside the
+# repository on purpose: a cache that large inside a synced folder (OneDrive,
+# Dropbox) churns constantly, and it is not project content.
+DEFAULT_DB = Path.home() / ".cache" / "shipcheck" / "trivy-db"
+DEFAULT_LOCK = Path("rules.lock")
+DEFAULT_CHECKOUT = Path(".shipcheck/rules-src")
+
+rules_app = typer.Typer(
+    add_completion=False,
+    help="Manage the pinned Semgrep ruleset (fetched, never vendored).",
+)
 
 
 def build_suite(rules_dir: Path, db_dir: Path, *, scan_history: bool = False):
-    """The real Docker-backed suite. Swapped out in tests."""
+    """The real Docker-backed suite. Swapped out in tests.
+
+    Paths are resolved here because the sandbox refuses a relative mount
+    source, and it is right to: `docker run -v rules:/rules` does not mount the
+    ./rules directory, it mounts a NAMED VOLUME called "rules", which would be
+    empty. The scan would then run against no rules and report nothing -- a
+    clean bill of health produced by a typo. This is the one place CLI-supplied
+    paths cross into argv, so it is the place to make them absolute.
+    """
     from shipcheck.scanners.suite import DockerScannerSuite
 
-    return DockerScannerSuite(rules_dir=rules_dir, db_dir=db_dir, scan_history=scan_history)
+    return DockerScannerSuite(
+        rules_dir=rules_dir.resolve(),
+        db_dir=db_dir.resolve(),
+        scan_history=scan_history,
+    )
+
+
+@rules_app.command("sync")
+def rules_sync(
+    lock_file: Path = typer.Option(DEFAULT_LOCK, "--lock", help="Pinned ruleset."),
+    target: Path = typer.Option(DEFAULT_RULES, "--target", help="Where to install rules."),
+    checkout: Path = typer.Option(DEFAULT_CHECKOUT, "--checkout", help="Scratch checkout."),
+) -> None:
+    """Fetch the pinned Semgrep ruleset. The one step that uses the network.
+
+    Rules are not committed to this repository: they carry a non-OSI licence,
+    so shipping them here would redistribute someone else's licensed work.
+    Pinning the commit gives reproducibility without redistribution.
+    """
+    from shipcheck.rules import RulesLockError, read_lock, sync_rules
+
+    try:
+        lock = read_lock(lock_file)
+        count = sync_rules(lock, checkout=checkout, target=target)
+    except RulesLockError as exc:
+        typer.echo(f"rules sync failed: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    typer.echo(f"installed {count} rule files into {target}")
+    typer.echo(f"  from {lock.repository}")
+    typer.echo(f"  at commit {lock.commit}")
 
 
 @app.callback()
@@ -102,5 +151,74 @@ def _fmt(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
+app.add_typer(rules_app, name="rules")
+
+
+@app.command("record-golden")
+def record_golden(
+    corpus: Path = typer.Option(DEFAULT_CORPUS, "--corpus", help="Corpus directory."),
+    labels: Path = typer.Option(DEFAULT_LABELS, "--labels", help="Ground-truth labels."),
+    out: Path = typer.Option(DEFAULT_GOLDEN, "--out", help="Where to write recordings."),
+    repo: str | None = typer.Option(None, "--repo", help="Record one repo only."),
+    rules: Path = typer.Option(DEFAULT_RULES, "--rules", help="Semgrep ruleset."),
+    db: Path = typer.Option(DEFAULT_DB, "--db", help="Cached Trivy database."),
+) -> None:
+    """Record raw scanner output for the parser tests to be checked against.
+
+    Handwritten fixtures test a parser against my beliefs about a scanner's
+    schema. These test it against the scanner. The recordings are raw bytes --
+    recording parsed output would make the golden a function of the parser, so
+    the parser could never fail its own fixture.
+
+    Nothing is written for a run that failed or produced unreadable output: a
+    golden file holding a crash's output looks exactly like evidence.
+    Review a recording before committing it; a golden nobody read is not a test.
+    """
+    from shipcheck.scanners.suite import PARSERS
+
+    try:
+        repos = load_corpus(corpus_dir=corpus, labels_dir=labels)
+    except CorpusError as exc:
+        typer.secho(f"corpus error: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(2) from exc
+
+    if repo is not None:
+        repos = tuple(r for r in repos if r.name == repo)
+        if not repos:
+            typer.secho(f"no corpus repo named {repo!r}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(2)
+
+    suite = build_suite(rules, db)
+    out.mkdir(parents=True, exist_ok=True)
+    failures: list[str] = []
+    written = 0
+
+    for target in repos:
+        for source, output in suite.raw(target.root).items():
+            label = f"{source.value}.{target.name}"
+            if output.returncode != 0:
+                failures.append(f"{label}: exited {output.returncode}; {output.stderr}")
+                continue
+            try:
+                PARSERS[source](output.stdout)
+            except Exception as exc:  # noqa: BLE001 - reported to the operator
+                failures.append(f"{label}: output is unreadable ({exc})")
+                continue
+            destination = out / f"{label}.recorded.json"
+            destination.write_bytes(output.stdout)
+            typer.echo(f"recorded {destination}")
+            written += 1
+
+    typer.echo(f"{written} recording(s) written to {out}")
+    if failures:
+        for failure in failures:
+            typer.secho(f"not recorded -- {failure}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1)
+
+
+# Must stay at the very bottom of this file. Every @app.command decorator
+# above registers its command at import time, so an app() call placed
+# before them runs with those commands missing -- and only when the module
+# is executed as a script, which no in-process test exercises.
 if __name__ == "__main__":  # pragma: no cover
     app()

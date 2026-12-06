@@ -1,0 +1,18 @@
+# Pinned Semgrep ruleset.
+#
+# The rules are FETCHED, not vendored. They carry the Semgrep Rules License
+# v1.0, which is not an OSI licence, and committing 337 of someone else's
+# licensed rule files into this repository would be redistributing them.
+# Fetching them at setup is the intended use and redistributes nothing.
+#
+# Reproducibility is preserved by pinning the commit: `shipcheck rules sync`
+# checks out exactly this revision, so the ruleset behind a benchmark number is
+# as fixed as the scanner image digest. Semgrep's own `--config=auto` would
+# fetch whatever the registry served that minute, over a network the scan phase
+# does not have.
+#
+# To move the ruleset: change the commit, re-run sync, re-run eval, and commit
+# the new numbers together with this file.
+repository = https://github.com/semgrep/semgrep-rules.git
+commit = 8eb1ac1eaf0926a8b0434a68552f74edcda40db4
+subdirectory = python

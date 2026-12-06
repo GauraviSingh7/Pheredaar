@@ -243,3 +243,29 @@ def test_scanner_errors_are_visible_in_the_document():
     rendered = render_markdown(run_eval(repos, suite))
     assert "boom" in rendered
     assert "partial" in rendered.lower()
+
+
+# ── relative CLI paths ──────────────────────────────────────────────────────
+
+
+def test_build_suite_makes_mount_sources_absolute(tmp_path, monkeypatch):
+    """
+    Found by running the real eval, not by reading the code.
+
+    The CLI's own defaults are relative ("rules"), and build_argv refuses a
+    relative mount source -- correctly, since Docker would interpret a bare
+    name as a NAMED VOLUME rather than a host directory, silently scanning an
+    empty volume instead of the ruleset. So the seam that hands paths to the
+    sandbox must resolve them.
+    """
+    from shipcheck.cli import build_suite
+
+    (tmp_path / "rules").mkdir()
+    (tmp_path / "db").mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    suite = build_suite(Path("rules"), Path("db"))
+
+    assert suite.rules_dir.is_absolute()
+    assert suite.db_dir.is_absolute()
+    assert suite.rules_dir == (tmp_path / "rules").resolve()

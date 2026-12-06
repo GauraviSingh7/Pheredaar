@@ -75,6 +75,11 @@ def build_argv(invocation: ScanInvocation) -> list[str]:
         raise UnsafeInvocation(f"image digest is not a sha256 digest: {image.digest!r}")
 
     repo_path = invocation.repo_path
+    # Mount specs are POSIX even on Windows. Docker Desktop handles a
+    # backslash host path inconsistently: a read-only mount works, while a
+    # writable one can silently write nowhere -- the container sees its own
+    # files and the host directory stays empty. A mount that is quietly a
+    # no-op is the worst failure mode a sandbox can have.
     if not repo_path.is_absolute():
         # A relative path would mount whatever the process happened to be
         # standing next to.
@@ -114,12 +119,12 @@ def build_argv(invocation: ScanInvocation) -> list[str]:
             raise UnsafeInvocation(
                 f"extra mount may not shadow the source mount at {SANDBOX.mount_point}"
             )
-        argv.extend(["-v", f"{host}:{container}:{mode}"])
+        argv.extend(["-v", f"{host.as_posix()}:{container}:{mode}"])
 
     argv.extend(
         [
             "-v",
-            f"{repo_path}:{SANDBOX.mount_point}:ro",
+            f"{repo_path.as_posix()}:{SANDBOX.mount_point}:ro",
             "-w",
             SANDBOX.mount_point,
             image.reference,
