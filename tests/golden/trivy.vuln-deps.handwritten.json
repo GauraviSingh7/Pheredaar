@@ -1,0 +1,42 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "/src",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2019-10906",
+          "PkgName": "Jinja2",
+          "InstalledVersion": "2.10",
+          "FixedVersion": "2.10.1",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "python-jinja2: str.format_map sandbox escape",
+          "PkgIdentifier": {"PURL": "pkg:pypi/jinja2@2.10"}
+        },
+        {
+          "VulnerabilityID": "CVE-2020-1747",
+          "PkgName": "PyYAML",
+          "InstalledVersion": "5.1",
+          "FixedVersion": "5.3.1",
+          "Status": "fixed",
+          "Severity": "CRITICAL",
+          "Title": "PyYAML: arbitrary code execution through python/object/new"
+        },
+        {
+          "VulnerabilityID": "CVE-2019-11324",
+          "PkgName": "urllib3",
+          "InstalledVersion": "1.24.1",
+          "FixedVersion": "1.24.2, 1.25.2",
+          "Status": "fixed",
+          "Severity": "MEDIUM",
+          "Title": "python-urllib3: Certification mishandle"
+        }
+      ]
+    }
+  ]
+}

@@ -41,6 +41,12 @@ class Severity(StrEnum):
     INFO = "info"
 
 
+#: Ordering for "keep the worst severity reported". Dedupe uses it when two
+#: scanners disagree about how bad the same finding is; downgrading because the
+#: second scanner was less alarmed would be the wrong direction.
+SEVERITY_RANK: dict[Severity, int] = {}  # populated below, once Severity exists
+
+
 class Route(StrEnum):
     """
     How a finding gets handled. Set by triage (the LLM's only structural
@@ -104,6 +110,10 @@ class Finding(TypedDict):
     #: on (rule, path, normalized_snippet) with line excluded so that a patch
     #: shifting line numbers does not look like it introduced new findings.
     snippet: str
+
+    #: Every scanner that reported this finding, set by dedupe. `source`
+    #: stays the most conservative of them.
+    sources: NotRequired[tuple[Source, ...]]
 
     # Set by triage onwards.
     route: NotRequired[Route]
@@ -201,3 +211,27 @@ def make_finding(
     }
     finding.update(extra)  # type: ignore[typeddict-item]
     return finding
+
+
+SEVERITY_RANK.update(
+    {
+        Severity.INFO: 0,
+        Severity.LOW: 1,
+        Severity.MEDIUM: 2,
+        Severity.HIGH: 3,
+        Severity.CRITICAL: 4,
+    }
+)
+
+#: Which scanner's record survives a fingerprint collision. Higher wins.
+#:
+#: Gitleaks outranks everything because its findings route to `secret`, which is
+#: never patched: a key in git history is already compromised and deleting it
+#: from the working tree does not help. If Semgrep's record won a collision on a
+#: hardcoded key, the finding would route to `patch` and ShipCheck would do the
+#: useless thing.
+SOURCE_PRECEDENCE: dict[Source, int] = {
+    Source.SEMGREP: 0,
+    Source.TRIVY: 1,
+    Source.GITLEAKS: 2,
+}

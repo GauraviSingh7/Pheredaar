@@ -46,6 +46,10 @@ extend-exclude = ["tests/eval/corpus"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# typer.Option in a default IS the Typer idiom; B008 is a false positive here.
+"src/shipcheck/cli.py" = ["B008"]
+
 # ---------------------------------------------------------------------------
 # pytest
 # ---------------------------------------------------------------------------

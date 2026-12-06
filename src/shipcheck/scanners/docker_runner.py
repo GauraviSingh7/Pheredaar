@@ -62,6 +62,10 @@ class ScanInvocation:
     network: bool = False
     #: Fixed KEY=VALUE pairs only. Never used to forward host variables.
     env: Mapping[str, str] = field(default_factory=dict)
+    #: Additional read-only mounts: (host path, container path[, mode]).
+    #: Needed for the vendored Semgrep ruleset and Trivy's cached database,
+    #: both of which must be present without the scan reaching the network.
+    extra_mounts: tuple[tuple, ...] = ()
 
 
 def build_argv(invocation: ScanInvocation) -> list[str]:
@@ -97,6 +101,20 @@ def build_argv(invocation: ScanInvocation) -> list[str]:
 
     for name, value in invocation.env.items():
         argv.extend(["-e", _safe_env(name, value)])
+
+    for mount in invocation.extra_mounts:
+        host, container, *rest = mount
+        mode = rest[0] if rest else "ro"
+        host = Path(host)
+        if not host.is_absolute():
+            raise UnsafeInvocation(f"extra mount source must be absolute, got {str(host)!r}")
+        if str(container).rstrip("/") == SANDBOX.mount_point.rstrip("/"):
+            # Mounting over the source would replace the repository under
+            # examination, so the scan would not be of the repo at all.
+            raise UnsafeInvocation(
+                f"extra mount may not shadow the source mount at {SANDBOX.mount_point}"
+            )
+        argv.extend(["-v", f"{host}:{container}:{mode}"])
 
     argv.extend(
         [

@@ -1,0 +1,32 @@
+{
+  "version": "1.187.0",
+  "results": [
+    {
+      "check_id": "python.minimal.rule",
+      "path": "src/minimal.py",
+      "start": {"line": 4},
+      "end": {"line": 4},
+      "extra": {"severity": "INFO"}
+    },
+    {
+      "check_id": "python.already.suppressed",
+      "path": "src/suppressed.py",
+      "start": {"line": 9, "col": 1},
+      "end": {"line": 9, "col": 2},
+      "extra": {
+        "severity": "ERROR",
+        "lines": "    dangerous()",
+        "is_ignored": true
+      }
+    },
+    {
+      "check_id": "python.newer.severity.spelling",
+      "path": "src/newspelling.py",
+      "start": {"line": 1},
+      "end": {"line": 1},
+      "extra": {"severity": "CRITICAL", "lines": "x = 1"}
+    }
+  ],
+  "errors": [{"message": "a rule failed to parse"}],
+  "paths": {"scanned": []}
+}

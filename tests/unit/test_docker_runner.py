@@ -237,3 +237,35 @@ def test_every_scanner_image_is_digest_pinned(image):
     assert image.digest.startswith("sha256:")
     assert len(image.digest) == len("sha256:") + 64
     assert image.reference == f"{image.repository}@{image.digest}"
+
+
+# ── extra mounts (vendored rules, cached vulnerability database) ────────────
+
+
+def test_extra_mounts_are_added_read_only_by_default():
+    rules = REPO.parent / "rules"
+    args = argv(extra_mounts=((rules, "/rules"),))
+    assert f"{rules}:/rules:ro" in args
+
+
+def test_an_extra_mount_can_be_made_writable_explicitly():
+    cache = REPO.parent / "cache"
+    args = argv(extra_mounts=((cache, "/cache", "rw"),))
+    assert f"{cache}:/cache:rw" in args
+
+
+def test_a_relative_extra_mount_is_refused():
+    with pytest.raises(UnsafeInvocation, match="absolute"):
+        argv(extra_mounts=((Path("rules"), "/rules"),))
+
+
+def test_an_extra_mount_cannot_shadow_the_source():
+    # Mounting over /src would replace the repository being examined with
+    # something else, so the scan would not be of the repo at all.
+    with pytest.raises(UnsafeInvocation, match="/src"):
+        argv(extra_mounts=((REPO.parent / "rules", "/src"),))
+
+
+def test_the_source_mount_is_still_present_alongside_extras():
+    args = argv(extra_mounts=((REPO.parent / "rules", "/rules"),))
+    assert f"{REPO}:/src:ro" in args
