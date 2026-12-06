@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Test / tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ShipCheck local state
+.shipcheck/
+*.sqlite
+*.sqlite3
+
+# Tier-2 eval corpus is cloned on demand, never committed
+tests/eval/.cache/
+
+# Secrets — never commit real ones. The synthetic corpus uses published
+# example values only (see tests/eval/corpus/README.md).
+.env
+.env.*
+!.env.example
