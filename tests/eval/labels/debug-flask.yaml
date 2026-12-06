@@ -1,0 +1,12 @@
+repo: debug-flask
+description: >
+  Flask started with debug=True and bound to all interfaces, which exposes the
+  Werkzeug debugger console.
+expected_findings:
+  - id: flask-debug-true
+    kind: debug-enabled
+    path: app.py
+    line: 12
+    severity: medium
+    source: semgrep
+    snippet: 'app.run(host="0.0.0.0", debug=True)'

@@ -1,0 +1,12 @@
+repo: deser-flask
+description: >
+  Flask route unpickling a base64 blob taken from the request body. Arbitrary
+  code execution on deserialisation.
+expected_findings:
+  - id: deser-pickle-loads-request-body
+    kind: unsafe-deserialization
+    path: app.py
+    line: 12
+    severity: critical
+    source: semgrep
+    snippet: 'state = pickle.loads(blob)'

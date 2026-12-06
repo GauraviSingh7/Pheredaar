@@ -1,0 +1,19 @@
+repo: sqli-flask
+description: >
+  Flask app building SQL with string concatenation and %-formatting on a raw
+  sqlite3 cursor. Both routes take the value straight from request.args.
+expected_findings:
+  - id: sqli-lookup-concat
+    kind: sql-injection
+    path: app.py
+    line: 17
+    severity: high
+    source: semgrep
+    snippet: 'cur.execute("SELECT name, email FROM users WHERE id = " + uid)'
+  - id: sqli-search-percent-format
+    kind: sql-injection
+    path: app.py
+    line: 26
+    severity: high
+    source: semgrep
+    snippet: "cur.execute(\"SELECT name FROM users WHERE name LIKE '%%%s%%'\" % term)"

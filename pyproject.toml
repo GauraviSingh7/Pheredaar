@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shipcheck"
+version = "0.1.0"
+description = "Deterministic security scanning for Python repos, with LLM triage, sandbox-verified fixes, and human-approved pull requests."
+requires-python = ">=3.12"
+readme = "README.md"
+
+# Phase 1 needs only these three. Everything else is a phase-gated extra, so
+# the Phase 1 fast suite installs a tiny dependency set and stays quick.
+dependencies = [
+    "typer>=0.12",
+    "PyYAML>=6.0",
+    "packaging>=24.0",
+]
+
+[project.optional-dependencies]
+# Phase 2
+llm = ["langchain-google-genai>=2.0", "langgraph>=0.2", "langgraph-checkpoint-sqlite>=2.0"]
+# Phase 3 — deterministic version bumps need lossless TOML editing
+bump = ["tomlkit>=0.13"]
+# Phase 4
+github = ["PyGithub>=2.4"]
+
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6"]
+
+[project.scripts]
+shipcheck = "shipcheck.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shipcheck"]
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# The synthetic corpus is DELIBERATELY insecure, badly written Python. Linting
+# it is meaningless and fixing it would destroy the ground truth.
+extend-exclude = ["tests/eval/corpus"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Corpus repos may ship their own test suites (Phase 3 gate 4 runs them in a
+# sandbox). They must never be collected by OUR test run.
+norecursedirs = ["tests/eval/corpus", "tests/eval/.cache", ".git", "*.egg-info", "build", "dist"]
+addopts = "--strict-markers"
+markers = [
+    "docker: requires a running Docker engine; pulls pinned scanner images",
+    "corpus: clones real repositories over the network (tier-2 eval corpus)",
+]

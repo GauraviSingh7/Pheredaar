@@ -1,0 +1,9 @@
+repo: clean-flask
+description: >
+  Deliberately clean. Parameterised queries, input validation, database path
+  from the environment, no credentials in source, current dependency pins.
+#
+# The highest-signal item in the corpus. Nothing here is wrong, so EVERY
+# finding a scanner reports against this repo is a false positive by
+# definition, and precision is measured from it.
+expected_findings: []

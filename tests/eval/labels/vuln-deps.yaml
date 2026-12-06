@@ -1,0 +1,30 @@
+repo: vuln-deps
+description: >
+  Pinned dependency versions with published advisories. Matched on package
+  name, not line number, since Trivy reports packages rather than reliable
+  requirements.txt line attribution.
+expected_findings:
+  - id: dep-jinja2-sandbox-escape
+    kind: vulnerable-dependency
+    path: requirements.txt
+    line: 1
+    severity: high
+    source: trivy
+    package: Jinja2
+    snippet: 'Jinja2==2.10'
+  - id: dep-pyyaml-arbitrary-code-execution
+    kind: vulnerable-dependency
+    path: requirements.txt
+    line: 2
+    severity: critical
+    source: trivy
+    package: PyYAML
+    snippet: 'PyYAML==5.1'
+  - id: dep-urllib3-crlf-injection
+    kind: vulnerable-dependency
+    path: requirements.txt
+    line: 3
+    severity: medium
+    source: trivy
+    package: urllib3
+    snippet: 'urllib3==1.24.1'

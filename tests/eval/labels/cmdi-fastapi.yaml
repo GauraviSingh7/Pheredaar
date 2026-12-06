@@ -1,0 +1,19 @@
+repo: cmdi-fastapi
+description: >
+  FastAPI routes passing user-controlled values into a shell. One concatenates,
+  one interpolates an f-string; both use shell=True.
+expected_findings:
+  - id: cmdi-ping-concat
+    kind: command-injection
+    path: main.py
+    line: 10
+    severity: critical
+    source: semgrep
+    snippet: 'output = subprocess.check_output("ping -c 1 " + host, shell=True)'
+  - id: cmdi-archive-fstring
+    kind: command-injection
+    path: main.py
+    line: 16
+    severity: critical
+    source: semgrep
+    snippet: 'subprocess.run(f"tar czf /tmp/{name}.tar.gz /var/data", shell=True, check=True)'

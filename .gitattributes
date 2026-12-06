@@ -1,0 +1,6 @@
+# Force LF everywhere. ShipCheck parses unified diffs byte-for-byte and compares
+# scanner output against committed golden JSON; CRLF would make tests pass on
+# Windows and fail on CI (or the reverse).
+* text=auto eol=lf
+*.png binary
+*.bin binary

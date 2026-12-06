@@ -1,0 +1,12 @@
+repo: ssrf-fastapi
+description: >
+  FastAPI route fetching an arbitrary user-supplied URL with no allowlist, so
+  internal addresses and cloud metadata endpoints are reachable.
+expected_findings:
+  - id: ssrf-unvalidated-fetch
+    kind: ssrf
+    path: main.py
+    line: 9
+    severity: high
+    source: semgrep
+    snippet: 'response = requests.get(url, timeout=5)'
