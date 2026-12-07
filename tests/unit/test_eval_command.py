@@ -269,3 +269,78 @@ def test_build_suite_makes_mount_sources_absolute(tmp_path, monkeypatch):
     assert suite.rules_dir.is_absolute()
     assert suite.db_dir.is_absolute()
     assert suite.rules_dir == (tmp_path / "rules").resolve()
+
+
+# ── the triage flag ─────────────────────────────────────────────────────────
+#
+# These exercise the command itself rather than run_eval, so they need a
+# CLI runner; the rest of this file calls the functions directly.
+
+from typer.testing import CliRunner  # noqa: E402
+
+runner = CliRunner()
+
+
+def _corpus_with_one_finding(tmp_path):
+    corpus = tmp_path / "corpus" / "demo"
+    corpus.mkdir(parents=True)
+    (corpus / "app.py").write_text("x = 1\n", encoding="utf-8")
+    labels = tmp_path / "labels"
+    labels.mkdir()
+    (labels / "demo.yaml").write_text(
+        "repo: demo\ndescription: d\nexpected_findings: []\n", encoding="utf-8"
+    )
+    return corpus.parent, labels
+
+
+def test_triage_is_off_by_default(tmp_path, monkeypatch):
+    """
+    The Phase 1 baseline must stay reproducible by anyone, including someone
+    with no API key. Turning triage on by default would mean the number every
+    later phase is measured against could not be re-derived without one.
+    """
+    from shipcheck import cli
+
+    corpus, labels = _corpus_with_one_finding(tmp_path)
+    monkeypatch.setattr(cli, "build_suite", lambda *a, **k: _EmptySuite())
+    out = tmp_path / "B.md"
+
+    result = runner.invoke(
+        cli.app,
+        ["eval", "--corpus", str(corpus), "--labels", str(labels), "--out", str(out)],
+    )
+    assert result.exit_code == 0, result.output
+    assert "not measured" in out.read_text(encoding="utf-8")
+
+
+def test_triage_without_an_api_key_fails_with_a_clear_message(tmp_path, monkeypatch):
+    from shipcheck import cli
+
+    corpus, labels = _corpus_with_one_finding(tmp_path)
+    monkeypatch.setattr(cli, "build_suite", lambda *a, **k: _EmptySuite())
+    for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+
+    result = runner.invoke(
+        cli.app,
+        [
+            "eval",
+            "--corpus",
+            str(corpus),
+            "--labels",
+            str(labels),
+            "--out",
+            str(tmp_path / "B.md"),
+            "--triage",
+        ],
+    )
+    assert result.exit_code != 0
+    assert "GEMINI_API_KEY" in result.output
+
+
+class _EmptySuite:
+    def scan(self, repo):
+        from shipcheck.models import Source
+        from shipcheck.scanners.base import ScanResult
+
+        return {Source.SEMGREP: ScanResult(findings=(), errors=())}

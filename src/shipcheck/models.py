@@ -49,8 +49,18 @@ SEVERITY_RANK: dict[Severity, int] = {}  # populated below, once Severity exists
 
 class Route(StrEnum):
     """
-    How a finding gets handled. Set by triage (the LLM's only structural
-    decision) and constrained to these four by schema, never parsed from prose.
+    How a finding gets handled.
+
+    Three of these are deterministic -- they follow from which scanner
+    reported the finding, and no model is consulted (see
+    ``shipcheck.routing``). An earlier version of this docstring called the
+    route "the LLM's only structural decision", which was wrong: the model is
+    never asked to choose between ``patch``, ``secret`` and ``bump``.
+
+    ``drop`` is the model's only structural say, it applies to Semgrep
+    findings alone, and it suppresses work rather than visibility -- ``report``
+    runs on every path and lists what was dropped. Constrained to these four
+    by schema, never parsed from prose.
     """
 
     #: Semgrep code findings -> the inner explain/fix/verify subgraph.
@@ -117,6 +127,13 @@ class Finding(TypedDict):
 
     # Set by triage onwards.
     route: NotRequired[Route]
+
+    #: Why triage kept or dropped this finding, in the model's own words.
+    #: Beyond the original field list, and load-bearing: a drop suppresses
+    #: work but never visibility, so ``report`` has to be able to say why
+    #: something was set aside. A dropped finding with no stated reason is
+    #: indistinguishable from one nobody looked at.
+    triage_reason: NotRequired[str]
     explanation: NotRequired[str]
     patch: NotRequired[str]
     attempts: NotRequired[int]

@@ -32,6 +32,9 @@ DEFAULT_RULES = Path("rules")
 # repository on purpose: a cache that large inside a synced folder (OneDrive,
 # Dropbox) churns constantly, and it is not project content.
 DEFAULT_DB = Path.home() / ".cache" / "shipcheck" / "trivy-db"
+# Model replies are cached outside the repository, next to the Trivy
+# database, for the same reason: it is machine state, not project content.
+DEFAULT_LLM_CACHE = Path.home() / ".cache" / "shipcheck" / "llm-responses.sqlite"
 DEFAULT_LOCK = Path("rules.lock")
 DEFAULT_CHECKOUT = Path(".shipcheck/rules-src")
 
@@ -110,6 +113,23 @@ def eval_command(
         help="Exit 0 even if a scanner reported errors. Off by default, because "
         "a partial scan looks exactly like a clean one.",
     ),
+    triage: bool = typer.Option(
+        False,
+        "--triage",
+        help="Also run LLM triage and report the precision lift. Needs "
+        "GEMINI_API_KEY. Off by default so the Phase 1 baseline stays "
+        "re-derivable by anyone, with or without a key.",
+    ),
+    cache_path: Path = typer.Option(
+        DEFAULT_LLM_CACHE,
+        "--llm-cache",
+        help="Where model replies are cached, keyed by a hash of the prompt.",
+    ),
+    no_cache: bool = typer.Option(
+        False,
+        "--no-llm-cache",
+        help="Ask the model fresh instead of reusing cached replies.",
+    ),
 ) -> None:
     """Score the scanners against the labelled corpus and write the benchmarks."""
     try:
@@ -122,8 +142,33 @@ def eval_command(
         typer.echo(f"no labelled repos found under {corpus}", err=True)
         raise typer.Exit(code=2)
 
+    triage_model = None
+    ledger = None
+    if triage:
+        from shipcheck.llm.cache import CachedChatModel, ResponseCache
+        from shipcheck.llm.client import build_gemini
+        from shipcheck.llm.ledger import Ledger
+
+        try:
+            triage_model = build_gemini()
+        except RuntimeError as exc:
+            typer.echo(f"cannot run triage: {exc}", err=True)
+            raise typer.Exit(code=2) from exc
+
+        if not no_cache:
+            # Free-tier Gemini is rate-limited to single-digit RPM, and a
+            # cached rerun reproduces its numbers by construction.
+            triage_model = CachedChatModel(inner=triage_model, store=ResponseCache(cache_path))
+        ledger = Ledger()
+
     suite = build_suite(rules, db)
-    report = run_eval(repos, suite, line_tolerance=tolerance)
+    report = run_eval(
+        repos,
+        suite,
+        line_tolerance=tolerance,
+        triage_model=triage_model,
+        ledger=ledger,
+    )
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_markdown(report), encoding="utf-8")
@@ -135,6 +180,21 @@ def eval_command(
         f"(tp {total.true_positives} / fp {total.false_positives} / "
         f"fn {total.false_negatives}, tolerance {tolerance})"
     )
+    after = report.triaged_tolerant_total
+    if after is not None:
+        dropped = sum(row.dropped for row in report.repos)
+        typer.echo(
+            f"  after triage: precision {_fmt(after.precision)}   "
+            f"recall {_fmt(after.recall)}   ({dropped} dropped)"
+        )
+        if ledger is not None:
+            cost = ledger.cost_usd()
+            typer.echo(
+                f"  {ledger.calls} model call(s), {ledger.cache_hits} cache hit(s), "
+                f"{ledger.total.total_tokens} tokens, cost "
+                + ("not measured (no rate configured)" if cost is None else f"${cost:.4f}")
+            )
+
     typer.echo(f"  wrote {out}")
 
     if report.had_errors:

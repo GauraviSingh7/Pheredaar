@@ -22,6 +22,19 @@ def _pct(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f}%"
 
 
+def _lift(before: float | None, after: float | None) -> str:
+    """Stated in percentage points, and signed.
+
+    A negative lift is a result, not a reason to leave the section out. The
+    sign is explicit because "a lift of 5%" reads as an improvement whichever
+    direction it went.
+    """
+    if before is None or after is None:
+        return "not computable (precision undefined on one side)"
+    points = (after - before) * 100
+    return f"{points:+.1f} percentage points ({_pct(before)} to {_pct(after)})"
+
+
 def _counts(card: Scorecard) -> str:
     return f"{card.true_positives} / {card.false_positives} / {card.false_negatives}"
 
@@ -109,6 +122,48 @@ def render_markdown(report: EvalReport) -> str:
                 add(f"- `{row.repo}` — {message}")
         add("")
 
+    # --- phase 2: what triage changed ---------------------------------------
+    if report.triaged_tolerant_total is not None:
+        before = report.tolerant_total
+        after = report.triaged_tolerant_total
+        add("## Phase 2 — after LLM triage")
+        add("")
+        add(
+            "Triage sees Semgrep findings only. Secrets and dependency "
+            "findings are never sent to a model, so they are unchanged here "
+            "by construction."
+        )
+        add("")
+        add(
+            "The after-triage scorecard is the **kept** findings against "
+            "**all** the labels. A true positive that triage drops therefore "
+            "becomes a false negative and costs recall -- precision can only "
+            "improve by dropping genuine noise. Dropping everything gives "
+            "undefined precision, not perfect precision."
+        )
+        add("")
+        add("| | Before triage | After triage |")
+        add("|---|---|---|")
+        add(f"| Precision (tolerant) | {_pct(before.precision)} | {_pct(after.precision)} |")
+        add(f"| Recall (tolerant) | {_pct(before.recall)} | {_pct(after.recall)} |")
+        add(f"| TP / FP / FN | {_counts(before)} | {_counts(after)} |")
+        add(f"| Findings dropped | - | {sum(r.dropped for r in report.repos)} |")
+        add("")
+        add(f"**Precision lift: {_lift(before.precision, after.precision)}.** ")
+        add("")
+        add("| Repo | Dropped | Precision before | Precision after | Recall after |")
+        add("|---|---|---|---|---|")
+        for row in report.repos:
+            if row.triaged_tolerant is None:
+                continue
+            add(
+                f"| `{row.repo}` | {row.dropped} | "
+                f"{_pct(row.tolerant.precision)} | "
+                f"{_pct(row.triaged_tolerant.precision)} | "
+                f"{_pct(row.triaged_tolerant.recall)} |"
+            )
+        add("")
+
     # --- not yet measured ---------------------------------------------------
     add("## Not yet measured")
     add("")
@@ -120,7 +175,8 @@ def render_markdown(report: EvalReport) -> str:
     add("")
     add("| Metric | Value | Comes from |")
     add("|---|---|---|")
-    add(f"| Precision after triage | {NOT_MEASURED} | Phase two |")
+    if report.triaged_tolerant_total is None:
+        add(f"| Precision after triage | {NOT_MEASURED} | Phase two |")
     add(f"| Fixes passing all gates | {NOT_MEASURED} | Phase three |")
     add(f"| Suppression attempts caught | {NOT_MEASURED} | Phase three, gate three |")
     add(f"| Cost per repo | {NOT_MEASURED} | Phase two |")
