@@ -24,7 +24,17 @@ Target ecosystem: **Python repositories only** (Flask / FastAPI / Django).
 
 ## Status
 
-**Phase 1 complete.** Scan, dedupe and the eval harness work; no LLM is involved yet.
+**Phase 1 complete and measured. Phase 2 built, not yet measured.**
+
+Phase 1 — scan, dedupe and the eval harness — is finished and its numbers are below. It
+involves no LLM at all, by design: it is the deterministic baseline every later phase is
+measured against.
+
+Phase 2 — the `triage` and `explain` nodes — is written and tested, but **its headline
+figure does not exist yet**. Measuring the precision lift needs a Gemini API key, so the
+"precision after triage" row in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) still reads
+`not measured`. The nodes are fully tested offline against a scripted model, including an
+adversarial prompt-injection suite; what has not happened is a run against a real model.
 
 Measured results live in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and are produced solely
 by the `pheredaar eval` command. **No number appears in this README that the eval harness has
@@ -54,13 +64,13 @@ flatters precision.
 
 ## Build phases
 
-| Phase | Scope |
-|---|---|
-| 1 | Eval corpus + labels, scan, dedupe, `pheredaar eval`. Raw scanner false-positive rate. No LLM. |
-| 2 | `triage` + `explain`. Measured precision lift over Phase 1. |
-| 3 | Docker sandbox, all six verify gates, the `bump` route end to end. |
-| 4 | The `patch` route, retry loop, GitHub App, PR opening. Dry-run first. |
-| 5 | Secrets reporting, reproduction-test generation, published benchmarks. |
+| Phase | Scope | State |
+|---|---|---|
+| 1 | Eval corpus + labels, scan, dedupe, `pheredaar eval`. Raw scanner false-positive rate. No LLM. | done, measured |
+| 2 | `triage` + `explain`. Precision lift over Phase 1. | built; lift not measured |
+| 3 | Docker sandbox, all six verify gates, the `bump` route end to end. | not started |
+| 4 | The `patch` route, retry loop, GitHub App, PR opening. Dry-run first. | not started |
+| 5 | Secrets reporting, reproduction-test generation, published benchmarks. | not started |
 
 ## Not in scope
 
