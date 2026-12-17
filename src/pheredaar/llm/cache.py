@@ -114,7 +114,7 @@ class CachedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         prompt = "\n".join(str(message.content) for message in messages)
-        schema = str(kwargs.get("shipcheck_schema") or "")
+        schema = str(kwargs.get("pheredaar_schema") or "")
 
         if not self.enabled:
             return self._call_inner(messages, stop, run_manager, **kwargs)
@@ -137,7 +137,7 @@ class CachedChatModel(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None,
         **kwargs: Any,
     ) -> ChatResult:
-        kwargs.pop("shipcheck_schema", None)
+        kwargs.pop("pheredaar_schema", None)
         reply = self.inner.invoke(messages, stop=stop, **kwargs)
         message = reply if isinstance(reply, BaseMessage) else AIMessage(content=str(reply))
         return ChatResult(generations=[ChatGeneration(message=message)])
@@ -150,10 +150,10 @@ class CachedChatModel(BaseChatModel):
         Without the schema in the key, asking for a triage verdict and an
         explanation about the same finding would collide on one cache entry.
         """
-        from shipcheck.llm.client import validate_structured
+        from pheredaar.llm.client import validate_structured
 
         def parse(messages: Any) -> BaseModel:
-            raw = self.invoke(messages, shipcheck_schema=schema.__name__).content
+            raw = self.invoke(messages, pheredaar_schema=schema.__name__).content
             return validate_structured(str(raw), schema)
 
         return RunnableLambda(parse)

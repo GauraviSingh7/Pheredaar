@@ -11,7 +11,7 @@ schema case that real output against this corpus does not happen to produce
 here permanently, because those are exactly the cases that crash a parser in
 production.
 
-Record them with `shipcheck record-golden`, then read the diff.
+Record them with `pheredaar record-golden`, then read the diff.
 
 Two properties of that command are tested, because both are easy to get
 wrong in a way that makes the fixtures worthless:

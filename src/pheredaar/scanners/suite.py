@@ -23,19 +23,19 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from shipcheck.config import (
+from pheredaar.config import (
     GITLEAKS_IMAGE,
     SANDBOX,
     SEMGREP_IMAGE,
     TRIVY_IMAGE,
 )
-from shipcheck.eval.loader import CorpusRepo
-from shipcheck.models import Source
-from shipcheck.scanners.base import ScanResult
-from shipcheck.scanners.docker_runner import ScanInvocation
-from shipcheck.scanners.gitleaks import parse_gitleaks
-from shipcheck.scanners.semgrep import parse_semgrep
-from shipcheck.scanners.trivy import parse_trivy
+from pheredaar.eval.loader import CorpusRepo
+from pheredaar.models import Source
+from pheredaar.scanners.base import ScanResult
+from pheredaar.scanners.docker_runner import ScanInvocation
+from pheredaar.scanners.gitleaks import parse_gitleaks
+from pheredaar.scanners.semgrep import parse_semgrep
+from pheredaar.scanners.trivy import parse_trivy
 
 _RULES_MOUNT = "/rules"
 _DB_MOUNT = "/trivy-cache"
@@ -190,7 +190,7 @@ class DockerScannerSuite:
         """
         import subprocess
 
-        from shipcheck.scanners.docker_runner import build_argv
+        from pheredaar.scanners.docker_runner import build_argv
 
         outputs: dict[Source, RawOutput] = {}
         for source, invocation in self.invocations(Path(repo_path).resolve()).items():

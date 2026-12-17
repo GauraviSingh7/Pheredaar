@@ -13,9 +13,9 @@ printed next to the precision gain rather than left out of the table.
 
 from __future__ import annotations
 
-from shipcheck.eval.metrics import Scorecard
-from shipcheck.eval.report import render_markdown
-from shipcheck.eval.run import EvalReport, RepoReport
+from pheredaar.eval.metrics import Scorecard
+from pheredaar.eval.report import render_markdown
+from pheredaar.eval.run import EvalReport, RepoReport
 
 
 def card(tp: int, fp: int, fn: int) -> Scorecard:

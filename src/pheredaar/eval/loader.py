@@ -1,7 +1,7 @@
 """
 Corpus discovery and label validation.
 
-Every number ShipCheck publishes is computed against these labels, so this
+Every number Pheredaar publishes is computed against these labels, so this
 loader's job is to refuse anything it cannot fully account for. A corpus
 directory with no labels, a label with no corpus, a typo'd key, a line past the
 end of a file, or a snippet that no longer matches the code it points at are all
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from shipcheck.models import Severity, Source, normalize_path, normalize_snippet
+from pheredaar.models import Severity, Source, normalize_path, normalize_snippet
 
 _REPO_KEYS = {"repo", "description", "expected_findings"}
 _FINDING_KEYS = {"id", "kind", "path", "line", "severity", "source", "snippet", "package"}

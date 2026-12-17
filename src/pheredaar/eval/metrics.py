@@ -27,8 +27,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from shipcheck.eval.loader import ExpectedFinding
-from shipcheck.models import Finding, Source
+from pheredaar.eval.loader import ExpectedFinding
+from pheredaar.models import Finding, Source
 
 
 @dataclass(frozen=True, slots=True)

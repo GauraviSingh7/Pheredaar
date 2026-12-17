@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.eval.loader import CorpusRepo, ExpectedFinding
-from shipcheck.eval.report import render_markdown
-from shipcheck.eval.run import run_eval
-from shipcheck.models import Severity, Source, make_finding
-from shipcheck.scanners.base import ScanResult
+from pheredaar.eval.loader import CorpusRepo, ExpectedFinding
+from pheredaar.eval.report import render_markdown
+from pheredaar.eval.run import run_eval
+from pheredaar.models import Severity, Source, make_finding
+from pheredaar.scanners.base import ScanResult
 
 NOT_MEASURED = "not measured"
 
@@ -220,7 +220,7 @@ def test_unmeasured_columns_say_so_rather_than_showing_zero(rendered, column):
 
 
 def test_the_document_states_what_produced_it(rendered):
-    assert "shipcheck eval" in rendered
+    assert "pheredaar eval" in rendered
 
 
 def test_the_document_records_the_pinned_scanner_versions(rendered):
@@ -258,7 +258,7 @@ def test_build_suite_makes_mount_sources_absolute(tmp_path, monkeypatch):
     empty volume instead of the ruleset. So the seam that hands paths to the
     sandbox must resolve them.
     """
-    from shipcheck.cli import build_suite
+    from pheredaar.cli import build_suite
 
     (tmp_path / "rules").mkdir()
     (tmp_path / "db").mkdir()
@@ -299,7 +299,7 @@ def test_triage_is_off_by_default(tmp_path, monkeypatch):
     with no API key. Turning triage on by default would mean the number every
     later phase is measured against could not be re-derived without one.
     """
-    from shipcheck import cli
+    from pheredaar import cli
 
     corpus, labels = _corpus_with_one_finding(tmp_path)
     monkeypatch.setattr(cli, "build_suite", lambda *a, **k: _EmptySuite())
@@ -314,7 +314,7 @@ def test_triage_is_off_by_default(tmp_path, monkeypatch):
 
 
 def test_triage_without_an_api_key_fails_with_a_clear_message(tmp_path, monkeypatch):
-    from shipcheck import cli
+    from pheredaar import cli
 
     corpus, labels = _corpus_with_one_finding(tmp_path)
     monkeypatch.setattr(cli, "build_suite", lambda *a, **k: _EmptySuite())
@@ -340,7 +340,7 @@ def test_triage_without_an_api_key_fails_with_a_clear_message(tmp_path, monkeypa
 
 class _EmptySuite:
     def scan(self, repo):
-        from shipcheck.models import Source
-        from shipcheck.scanners.base import ScanResult
+        from pheredaar.models import Source
+        from pheredaar.scanners.base import ScanResult
 
         return {Source.SEMGREP: ScanResult(findings=(), errors=())}

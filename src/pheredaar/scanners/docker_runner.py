@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from shipcheck.config import SANDBOX, ScannerImage
+from pheredaar.config import SANDBOX, ScannerImage
 
 #: Substrings that make an environment variable name look like a credential.
 #: The container gets no git, cloud or API credentials, ever.

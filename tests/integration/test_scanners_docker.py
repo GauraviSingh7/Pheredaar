@@ -8,7 +8,7 @@ the real scanners. These tests close that gap, and nothing more.
 
 Marked `docker` so the fast suite stays network-free. They need:
   * Docker running,
-  * `shipcheck rules sync` (the pinned Semgrep ruleset),
+  * `pheredaar rules sync` (the pinned Semgrep ruleset),
   * a cached Trivy DB.
 Missing prerequisites SKIP rather than fail, because a red suite that means
 "you forgot to start Docker" trains people to ignore red.
@@ -22,11 +22,11 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.cli import DEFAULT_DB, DEFAULT_RULES
-from shipcheck.dedupe import dedupe
-from shipcheck.eval.loader import load_corpus
-from shipcheck.models import Source
-from shipcheck.scanners.suite import DockerScannerSuite
+from pheredaar.cli import DEFAULT_DB, DEFAULT_RULES
+from pheredaar.dedupe import dedupe
+from pheredaar.eval.loader import load_corpus
+from pheredaar.models import Source
+from pheredaar.scanners.suite import DockerScannerSuite
 
 pytestmark = pytest.mark.docker
 
@@ -49,7 +49,7 @@ def docker_available() -> None:
 def suite(docker_available) -> DockerScannerSuite:
     rules = DEFAULT_RULES.resolve()
     if not rules.is_dir() or not any(rules.rglob("*.y*ml")):
-        pytest.skip("no ruleset installed; run `shipcheck rules sync`")
+        pytest.skip("no ruleset installed; run `pheredaar rules sync`")
     db = DEFAULT_DB
     if not (db / "db" / "trivy.db").is_file():
         pytest.skip(f"no cached trivy DB at {db}")
@@ -137,8 +137,8 @@ def test_trivy_captures_the_fixed_version_range(suite, corpus):
 
 def test_the_scan_container_has_no_network(suite, corpus):
     """`--network=none` asserted by observation, not by reading argv."""
-    from shipcheck.config import SEMGREP_IMAGE
-    from shipcheck.scanners.docker_runner import ScanInvocation, build_argv
+    from pheredaar.config import SEMGREP_IMAGE
+    from pheredaar.scanners.docker_runner import ScanInvocation, build_argv
 
     argv = build_argv(
         ScanInvocation(
@@ -152,8 +152,8 @@ def test_the_scan_container_has_no_network(suite, corpus):
 
 
 def test_the_source_mount_is_read_only(suite, corpus):
-    from shipcheck.config import SEMGREP_IMAGE
-    from shipcheck.scanners.docker_runner import ScanInvocation, build_argv
+    from pheredaar.config import SEMGREP_IMAGE
+    from pheredaar.scanners.docker_runner import ScanInvocation, build_argv
 
     argv = build_argv(
         ScanInvocation(
@@ -168,8 +168,8 @@ def test_the_source_mount_is_read_only(suite, corpus):
 
 
 def test_the_container_does_not_run_as_root(suite, corpus):
-    from shipcheck.config import SEMGREP_IMAGE
-    from shipcheck.scanners.docker_runner import ScanInvocation, build_argv
+    from pheredaar.config import SEMGREP_IMAGE
+    from pheredaar.scanners.docker_runner import ScanInvocation, build_argv
 
     argv = build_argv(
         ScanInvocation(

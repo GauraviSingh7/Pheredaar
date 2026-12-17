@@ -20,7 +20,7 @@ making version bumps impossible.
 
 import pytest
 
-from shipcheck.denied_paths import DENIED_GLOBS, is_denied
+from pheredaar.denied_paths import DENIED_GLOBS, is_denied
 
 # ── CI runs with credentials ────────────────────────────────────────────────
 
@@ -113,7 +113,7 @@ def test_environment_files_are_denied(path):
     [
         "app.py",
         "src/app.py",
-        "src/shipcheck/models.py",
+        "src/pheredaar/models.py",
         "tests/test_app.py",
         "tests/unit/test_models.py",
         "README.md",
@@ -163,6 +163,6 @@ def test_there_is_a_single_source_of_truth():
     # Two hand-maintained copies of a security list are two lists that will
     # eventually disagree, and the one that matters is whichever is checked
     # last. Everything must import this module.
-    import shipcheck.denied_paths as module
+    import pheredaar.denied_paths as module
 
     assert module.DENIED_GLOBS is DENIED_GLOBS

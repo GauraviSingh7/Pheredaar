@@ -1,7 +1,7 @@
 """
 The corpus loader is the guard on ground truth.
 
-Every number ShipCheck ever publishes is computed against these labels, so a
+Every number Pheredaar ever publishes is computed against these labels, so a
 label that is silently wrong is worse than no label at all — it produces a
 confident, false benchmark. The loader therefore fails loudly on anything it
 cannot fully account for, and in particular it refuses to load a label whose
@@ -18,7 +18,7 @@ import textwrap
 import pytest
 import yaml
 
-from shipcheck.eval.loader import CorpusError, load_corpus
+from pheredaar.eval.loader import CorpusError, load_corpus
 
 APP = """\
 from flask import Flask, request

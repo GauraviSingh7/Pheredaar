@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "shipcheck"
+name = "pheredaar"
 version = "0.1.0"
 description = "Deterministic security scanning for Python repos, with LLM triage, sandbox-verified fixes, and human-approved pull requests."
 requires-python = ">=3.12"
@@ -28,10 +28,10 @@ github = ["PyGithub>=2.4"]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6"]
 
 [project.scripts]
-shipcheck = "shipcheck.cli:app"
+pheredaar = "pheredaar.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/shipcheck"]
+packages = ["src/pheredaar"]
 
 # ---------------------------------------------------------------------------
 # ruff
@@ -48,7 +48,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 # typer.Option in a default IS the Typer idiom; B008 is a false positive here.
-"src/shipcheck/cli.py" = ["B008"]
+"src/pheredaar/cli.py" = ["B008"]
 
 # ---------------------------------------------------------------------------
 # pytest

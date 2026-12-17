@@ -53,7 +53,7 @@ class Route(StrEnum):
 
     Three of these are deterministic -- they follow from which scanner
     reported the finding, and no model is consulted (see
-    ``shipcheck.routing``). An earlier version of this docstring called the
+    ``pheredaar.routing``). An earlier version of this docstring called the
     route "the LLM's only structural decision", which was wrong: the model is
     never asked to choose between ``patch``, ``secret`` and ``bump``.
 
@@ -245,7 +245,7 @@ SEVERITY_RANK.update(
 #: Gitleaks outranks everything because its findings route to `secret`, which is
 #: never patched: a key in git history is already compromised and deleting it
 #: from the working tree does not help. If Semgrep's record won a collision on a
-#: hardcoded key, the finding would route to `patch` and ShipCheck would do the
+#: hardcoded key, the finding would route to `patch` and Pheredaar would do the
 #: useless thing.
 SOURCE_PRECEDENCE: dict[Source, int] = {
     Source.SEMGREP: 0,

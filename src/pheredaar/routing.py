@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-from shipcheck.models import SOURCE_PRECEDENCE, Finding, Route, Source
+from pheredaar.models import SOURCE_PRECEDENCE, Finding, Route, Source
 
 
 class UnroutableFinding(ValueError):

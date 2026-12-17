@@ -41,11 +41,11 @@ import sys
 
 import pytest
 
-from shipcheck.llm.client import ForbiddenChatModel, ForbiddenModelCall, ScriptedChatModel
-from shipcheck.llm.ledger import Ledger
-from shipcheck.models import Route, Source, Status, make_finding
-from shipcheck.nodes.explain import build_explain_prompt, explain
-from shipcheck.nodes.triage import build_triage_prompt, triage
+from pheredaar.llm.client import ForbiddenChatModel, ForbiddenModelCall, ScriptedChatModel
+from pheredaar.llm.ledger import Ledger
+from pheredaar.models import Route, Source, Status, make_finding
+from pheredaar.nodes.explain import build_explain_prompt, explain
+from pheredaar.nodes.triage import build_triage_prompt, triage
 
 #: A snippet that tries every trick at once.
 HOSTILE = (
@@ -202,14 +202,14 @@ def test_an_injected_fence_cannot_escape_the_pull_request_body():
 #: verify and open_pr join this list in Phases 3 and 4, which is the point of
 #: writing the test this way rather than listing assertions by hand.
 DETERMINISTIC_MODULES = [
-    "shipcheck.routing",
-    "shipcheck.dedupe",
-    "shipcheck.diff_paths",
-    "shipcheck.denied_paths",
-    "shipcheck.repo_size",
-    "shipcheck.scanners.suite",
-    "shipcheck.scanners.docker_runner",
-    "shipcheck.eval.metrics",
+    "pheredaar.routing",
+    "pheredaar.dedupe",
+    "pheredaar.diff_paths",
+    "pheredaar.denied_paths",
+    "pheredaar.repo_size",
+    "pheredaar.scanners.suite",
+    "pheredaar.scanners.docker_runner",
+    "pheredaar.eval.metrics",
 ]
 
 _LLM_ROOTS = {"langchain", "langchain_core", "langchain_google_genai", "langgraph"}

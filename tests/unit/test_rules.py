@@ -14,7 +14,7 @@ itself is a network step.
 
 import pytest
 
-from shipcheck.rules import RulesLockError, read_lock, sync_argv
+from pheredaar.rules import RulesLockError, read_lock, sync_argv
 
 LOCK = """\
 # a comment
@@ -129,7 +129,7 @@ def test_the_repository_lock_file_is_valid(repo_root):
 
 
 def test_only_rule_files_are_installed(tmp_path):
-    from shipcheck.rules import install_rules
+    from pheredaar.rules import install_rules
 
     checkout = tmp_path / "checkout"
     (checkout / "python" / "flask").mkdir(parents=True)
@@ -152,7 +152,7 @@ def test_only_rule_files_are_installed(tmp_path):
 
 
 def test_installing_replaces_a_previous_ruleset(tmp_path):
-    from shipcheck.rules import install_rules
+    from pheredaar.rules import install_rules
 
     checkout = tmp_path / "checkout"
     (checkout / "python").mkdir(parents=True)
@@ -169,7 +169,7 @@ def test_installing_replaces_a_previous_ruleset(tmp_path):
 
 
 def test_installing_from_a_missing_subdirectory_is_an_error(tmp_path):
-    from shipcheck.rules import install_rules
+    from pheredaar.rules import install_rules
 
     checkout = tmp_path / "checkout"
     checkout.mkdir()
@@ -178,7 +178,7 @@ def test_installing_from_a_missing_subdirectory_is_an_error(tmp_path):
 
 
 def test_installing_nothing_is_an_error(tmp_path):
-    from shipcheck.rules import install_rules
+    from pheredaar.rules import install_rules
 
     checkout = tmp_path / "checkout"
     (checkout / "python").mkdir(parents=True)

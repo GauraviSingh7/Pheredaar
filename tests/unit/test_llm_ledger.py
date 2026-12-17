@@ -20,7 +20,7 @@ from __future__ import annotations
 import pytest
 from langchain_core.messages import AIMessage
 
-from shipcheck.llm.ledger import Ledger, Rate, Usage, usage_from_message
+from pheredaar.llm.ledger import Ledger, Rate, Usage, usage_from_message
 
 # ── reading usage off a reply ───────────────────────────────────────────────
 

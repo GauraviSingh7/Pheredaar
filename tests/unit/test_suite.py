@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.config import GITLEAKS_IMAGE, SEMGREP_IMAGE, TRIVY_IMAGE
-from shipcheck.scanners.docker_runner import build_argv
-from shipcheck.scanners.suite import (
+from pheredaar.config import GITLEAKS_IMAGE, SEMGREP_IMAGE, TRIVY_IMAGE
+from pheredaar.scanners.docker_runner import build_argv
+from pheredaar.scanners.suite import (
     gitleaks_invocation,
     semgrep_invocation,
     trivy_invocation,

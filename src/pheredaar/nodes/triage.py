@@ -34,14 +34,14 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict
 
-from shipcheck.llm.client import (
+from pheredaar.llm.client import (
     ForbiddenModelCall,
     StructuredOutputError,
     validate_structured,
 )
-from shipcheck.llm.ledger import Ledger, usage_from_message
-from shipcheck.models import SEVERITY_RANK, Finding, Route, Severity, Status
-from shipcheck.routing import assign_base_routes, is_droppable
+from pheredaar.llm.ledger import Ledger, usage_from_message
+from pheredaar.models import SEVERITY_RANK, Finding, Route, Severity, Status
+from pheredaar.routing import assign_base_routes, is_droppable
 
 #: The fence around repository text in a prompt. Defence in depth, not the
 #: security boundary -- the boundary is that the reply schema cannot express

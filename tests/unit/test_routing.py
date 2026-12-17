@@ -25,8 +25,8 @@ from __future__ import annotations
 
 import pytest
 
-from shipcheck.models import Route, Source, Status, make_finding
-from shipcheck.routing import (
+from pheredaar.models import Route, Source, Status, make_finding
+from pheredaar.routing import (
     UnroutableFinding,
     assign_base_routes,
     base_route,
@@ -180,7 +180,7 @@ def test_assign_base_routes_is_order_independent():
 def test_importing_routing_loads_no_language_model_code():
     """
     The structural point of this whole module, asserted rather than asserted
-    about: importing `shipcheck.routing` must not pull in any LLM library.
+    about: importing `pheredaar.routing` must not pull in any LLM library.
 
     If it cannot import one, there is no code path by which a prompt -- or
     anything injected into one -- could influence which route a finding takes.
@@ -191,7 +191,7 @@ def test_importing_routing_loads_no_language_model_code():
     import sys
 
     probe = (
-        "import sys; import shipcheck.routing; "
+        "import sys; import pheredaar.routing; "
         "bad = sorted(m for m in sys.modules "
         "if m.split('.')[0] in {'langchain', 'langchain_core', "
         "'langchain_google_genai', 'langgraph'}); "

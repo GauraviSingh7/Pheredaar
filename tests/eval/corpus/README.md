@@ -1,7 +1,7 @@
 # Tier-1 eval corpus (synthetic)
 
 **Every file in here is deliberately insecure.** It is ground truth for
-`shipcheck eval`, not example code. Do not copy anything from it, and do not
+`pheredaar eval`, not example code. Do not copy anything from it, and do not
 "fix" a finding here — the labels in `../labels/` record exact line numbers and
 snippets, and the loader fails loudly if code and label drift apart.
 

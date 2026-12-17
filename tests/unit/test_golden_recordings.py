@@ -6,7 +6,7 @@ tests the parser against my beliefs about each scanner's schema. Those
 fixtures stay -- they cover documented cases real output does not happen to
 produce -- but on their own they cannot catch a belief that is simply wrong.
 
-These recordings come from the pinned images via `shipcheck record-golden`,
+These recordings come from the pinned images via `pheredaar record-golden`,
 against the corpus in `tests/eval/`. The counts asserted below are what was
 observed, not what I hoped for.
 """
@@ -18,10 +18,10 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.models import Severity, Source
-from shipcheck.scanners.gitleaks import parse_gitleaks
-from shipcheck.scanners.semgrep import parse_semgrep
-from shipcheck.scanners.trivy import parse_trivy
+from pheredaar.models import Severity, Source
+from pheredaar.scanners.gitleaks import parse_gitleaks
+from pheredaar.scanners.semgrep import parse_semgrep
+from pheredaar.scanners.trivy import parse_trivy
 
 PARSERS = {
     "semgrep": parse_semgrep,
@@ -49,7 +49,7 @@ OBSERVED = {
 
 def test_recordings_exist():
     """Guards against this whole file silently passing on an empty glob."""
-    assert RECORDINGS, "no recordings found; run `shipcheck record-golden`"
+    assert RECORDINGS, "no recordings found; run `pheredaar record-golden`"
 
 
 @pytest.mark.parametrize("path", RECORDINGS, ids=lambda p: p.name)

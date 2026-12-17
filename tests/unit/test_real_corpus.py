@@ -8,8 +8,8 @@ producing a wrong benchmark later.
 
 import pytest
 
-from shipcheck.eval.loader import load_corpus
-from shipcheck.models import Source
+from pheredaar.eval.loader import load_corpus
+from pheredaar.models import Source
 
 #: Rule families the corpus covers. Adding a new corpus repo means adding its
 #: kind here deliberately, which keeps the matching rule in metrics.py honest.

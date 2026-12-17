@@ -29,10 +29,10 @@ import json
 
 import pytest
 
-from shipcheck.llm.client import ScriptedChatModel
-from shipcheck.llm.ledger import Ledger
-from shipcheck.models import Route, Severity, Source, Status, make_finding
-from shipcheck.nodes.triage import TriageVerdict, build_triage_prompt, triage
+from pheredaar.llm.client import ScriptedChatModel
+from pheredaar.llm.ledger import Ledger
+from pheredaar.models import Route, Severity, Source, Status, make_finding
+from pheredaar.nodes.triage import TriageVerdict, build_triage_prompt, triage
 
 
 def finding(source=Source.SEMGREP, **kw):

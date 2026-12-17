@@ -1,5 +1,5 @@
 """
-The `shipcheck eval` command.
+The `pheredaar eval` command.
 
 Tested with a stub suite injected in place of the Docker one, so the command is
 exercised end to end with no Docker, no network and no API key.
@@ -8,9 +8,9 @@ exercised end to end with no Docker, no network and no API key.
 import pytest
 from typer.testing import CliRunner
 
-from shipcheck import cli
-from shipcheck.models import Severity, Source, make_finding
-from shipcheck.scanners.base import ScanResult
+from pheredaar import cli
+from pheredaar.models import Severity, Source, make_finding
+from pheredaar.scanners.base import ScanResult
 
 runner = CliRunner()
 
@@ -55,7 +55,7 @@ def test_eval_writes_the_benchmark_document(tmp_path, stubbed):
     result, out = run(tmp_path)
     assert result.exit_code == 0, result.output
     assert out.is_file()
-    assert "ShipCheck benchmarks" in out.read_text(encoding="utf-8")
+    assert "Pheredaar benchmarks" in out.read_text(encoding="utf-8")
 
 
 def test_the_document_contains_measured_numbers(tmp_path, stubbed):
@@ -162,7 +162,7 @@ def test_every_command_is_reachable_when_run_as_a_script():
     """
     Found by running it. `record-golden` was defined BELOW the
     `if __name__ == "__main__": app()` block, so running
-    `python -m shipcheck.cli` executed app() before the decorator had
+    `python -m pheredaar.cli` executed app() before the decorator had
     registered the command -- "No such command".
 
     Importing the module runs the whole file, so every in-process test passed
@@ -173,7 +173,7 @@ def test_every_command_is_reachable_when_run_as_a_script():
     import sys
 
     completed = subprocess.run(
-        [sys.executable, "-m", "shipcheck.cli", "--help"],
+        [sys.executable, "-m", "pheredaar.cli", "--help"],
         capture_output=True,
         timeout=120,
         check=False,

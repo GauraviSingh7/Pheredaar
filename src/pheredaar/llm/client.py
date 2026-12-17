@@ -178,7 +178,7 @@ def build_gemini(*, model: str | None = None, temperature: float = 0.0) -> BaseC
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     return ChatGoogleGenerativeAI(
-        model=model or os.environ.get("SHIPCHECK_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL,
+        model=model or os.environ.get("PHEREDAAR_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL,
         temperature=temperature,
         google_api_key=key,
     )

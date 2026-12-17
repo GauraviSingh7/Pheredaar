@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import hashlib
 
-from shipcheck.config import SANDBOX
-from shipcheck.models import Finding, Severity, Source, make_finding
-from shipcheck.scanners.base import (
+from pheredaar.config import SANDBOX
+from pheredaar.models import Finding, Severity, Source, make_finding
+from pheredaar.scanners.base import (
     ScannerOutputError,
     ScanResult,
     coerce_line,

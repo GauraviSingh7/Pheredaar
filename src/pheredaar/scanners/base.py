@@ -12,7 +12,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from shipcheck.models import Finding, normalize_path
+from pheredaar.models import Finding, normalize_path
 
 
 class ScannerOutputError(Exception):

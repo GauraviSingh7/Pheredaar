@@ -15,8 +15,8 @@ venv/
 coverage.xml
 htmlcov/
 
-# ShipCheck local state
-.shipcheck/
+# Pheredaar local state
+.pheredaar/
 *.sqlite
 *.sqlite3
 
@@ -30,5 +30,5 @@ tests/eval/.cache/
 !.env.example
 
 # Fetched Semgrep ruleset: pinned by rules.lock, never committed (see that
-# file for why). Run `shipcheck rules sync`.
+# file for why). Run `pheredaar rules sync`.
 /rules/

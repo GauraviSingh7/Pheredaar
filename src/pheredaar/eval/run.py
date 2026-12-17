@@ -15,16 +15,16 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
-from shipcheck.dedupe import dedupe
-from shipcheck.eval.loader import CorpusRepo
-from shipcheck.eval.metrics import Scorecard, aggregate, score_repo
-from shipcheck.models import Finding, Source, Status
-from shipcheck.scanners.base import ScanResult
+from pheredaar.dedupe import dedupe
+from pheredaar.eval.loader import CorpusRepo
+from pheredaar.eval.metrics import Scorecard, aggregate, score_repo
+from pheredaar.models import Finding, Source, Status
+from pheredaar.scanners.base import ScanResult
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from langchain_core.language_models.chat_models import BaseChatModel
 
-    from shipcheck.llm.ledger import Ledger
+    from pheredaar.llm.ledger import Ledger
 
 #: Lines of slack allowed when matching a finding to a label. Scanners
 #: attribute a multi-line statement to different lines, so some tolerance is
@@ -110,8 +110,8 @@ def run_eval(
         triaged_strict = triaged_tolerant = None
         dropped = 0
         if triage_model is not None:
-            from shipcheck.llm.ledger import Ledger as _Ledger
-            from shipcheck.nodes.triage import triage
+            from pheredaar.llm.ledger import Ledger as _Ledger
+            from pheredaar.nodes.triage import triage
 
             judged = triage(
                 deduped.findings,

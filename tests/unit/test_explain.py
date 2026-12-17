@@ -27,10 +27,10 @@ from __future__ import annotations
 
 import json
 
-from shipcheck.llm.client import ScriptedChatModel
-from shipcheck.llm.ledger import Ledger
-from shipcheck.models import Route, Source, Status, make_finding
-from shipcheck.nodes.explain import MAX_EXPLANATION_CHARS, build_explain_prompt, explain
+from pheredaar.llm.client import ScriptedChatModel
+from pheredaar.llm.ledger import Ledger
+from pheredaar.models import Route, Source, Status, make_finding
+from pheredaar.nodes.explain import MAX_EXPLANATION_CHARS, build_explain_prompt, explain
 
 
 def finding(route=Route.PATCH, source=Source.SEMGREP, **kw):

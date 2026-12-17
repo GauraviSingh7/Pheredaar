@@ -1,6 +1,6 @@
-# ShipCheck benchmarks
+# Pheredaar benchmarks
 
-Every number here was produced by `shipcheck eval` against the labelled corpus in `tests/eval/`. Nothing in this file is estimated, and nothing is carried over from another tool's published figures.
+Every number here was produced by `pheredaar eval` against the labelled corpus in `tests/eval/`. Nothing in this file is estimated, and nothing is carried over from another tool's published figures.
 
 ## What produced these numbers
 

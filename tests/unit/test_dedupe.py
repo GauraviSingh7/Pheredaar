@@ -7,7 +7,7 @@ Two decisions the tests pin down:
 
 * **Cross-scanner collisions keep the most conservative route.** A hardcoded
   key can be reported by both Gitleaks and Semgrep. If Semgrep's record won,
-  the finding would route to `patch` and ShipCheck would try to delete the key
+  the finding would route to `patch` and Pheredaar would try to delete the key
   from the working tree — which does nothing, because a key in git history is
   already compromised. So Gitleaks wins, and the finding routes to `secret`.
 * **The surviving record keeps the highest severity reported.** Downgrading
@@ -18,8 +18,8 @@ import random
 
 import pytest
 
-from shipcheck.dedupe import dedupe
-from shipcheck.models import Severity, Source, make_finding
+from pheredaar.dedupe import dedupe
+from pheredaar.models import Severity, Source, make_finding
 
 SNIPPET = 'cur.execute("SELECT * FROM t WHERE id=" + uid)'
 
@@ -187,6 +187,6 @@ def test_dedupe_does_not_mutate_its_input():
 
 @pytest.mark.parametrize("severity", list(Severity))
 def test_every_severity_has_a_rank(severity):
-    from shipcheck.models import SEVERITY_RANK
+    from pheredaar.models import SEVERITY_RANK
 
     assert severity in SEVERITY_RANK

@@ -19,12 +19,12 @@ from __future__ import annotations
 
 import json
 
-from shipcheck.eval.loader import CorpusRepo, ExpectedFinding
-from shipcheck.eval.run import run_eval
-from shipcheck.llm.client import ScriptedChatModel
-from shipcheck.llm.ledger import Ledger
-from shipcheck.models import Severity, Source, make_finding
-from shipcheck.scanners.base import ScanResult
+from pheredaar.eval.loader import CorpusRepo, ExpectedFinding
+from pheredaar.eval.run import run_eval
+from pheredaar.llm.client import ScriptedChatModel
+from pheredaar.llm.ledger import Ledger
+from pheredaar.models import Severity, Source, make_finding
+from pheredaar.scanners.base import ScanResult
 
 
 def expected(line: int, repo_id: str = "label") -> ExpectedFinding:

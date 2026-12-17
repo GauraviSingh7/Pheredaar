@@ -10,7 +10,7 @@ be made to run together into another finding's identity.
 
 import pytest
 
-from shipcheck.models import fingerprint, normalize_path, normalize_snippet
+from pheredaar.models import fingerprint, normalize_path, normalize_snippet
 
 SNIPPET = "query = 'SELECT * FROM t WHERE id=' + uid"
 

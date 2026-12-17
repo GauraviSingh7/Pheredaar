@@ -7,8 +7,8 @@ worst of all — a partial scan looks like a clean one. Refusing is honest.
 
 import pytest
 
-from shipcheck.config import RepoLimits
-from shipcheck.repo_size import RepoSize, check_repo_size, measure_repo
+from pheredaar.config import RepoLimits
+from pheredaar.repo_size import RepoSize, check_repo_size, measure_repo
 
 LIMITS = RepoLimits(max_files=10, max_loc=100, max_file_bytes=1_000)
 

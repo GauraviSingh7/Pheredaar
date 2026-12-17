@@ -10,9 +10,9 @@ fingerprint needs.
 
 import pytest
 
-from shipcheck.models import Severity, Source
-from shipcheck.scanners.base import ScannerOutputError
-from shipcheck.scanners.gitleaks import parse_gitleaks
+from pheredaar.models import Severity, Source
+from pheredaar.scanners.base import ScannerOutputError
+from pheredaar.scanners.gitleaks import parse_gitleaks
 
 SECRET = "AKIAIOSFODNN7EXAMPLE"
 

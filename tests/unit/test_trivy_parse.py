@@ -12,9 +12,9 @@ keys on the package name instead.
 
 import pytest
 
-from shipcheck.models import Severity, Source
-from shipcheck.scanners.base import ScannerOutputError
-from shipcheck.scanners.trivy import parse_trivy
+from pheredaar.models import Severity, Source
+from pheredaar.scanners.base import ScannerOutputError
+from pheredaar.scanners.trivy import parse_trivy
 
 
 @pytest.fixture

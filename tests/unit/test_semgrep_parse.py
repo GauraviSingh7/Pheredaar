@@ -8,9 +8,9 @@ presented as a clean one.
 
 import pytest
 
-from shipcheck.models import Severity, Source
-from shipcheck.scanners.base import ScannerOutputError
-from shipcheck.scanners.semgrep import parse_semgrep
+from pheredaar.models import Severity, Source
+from pheredaar.scanners.base import ScannerOutputError
+from pheredaar.scanners.semgrep import parse_semgrep
 
 
 @pytest.fixture

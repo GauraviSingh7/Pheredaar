@@ -22,7 +22,7 @@ import pytest
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 
-from shipcheck.llm.client import (
+from pheredaar.llm.client import (
     ForbiddenChatModel,
     ForbiddenModelCall,
     ScriptedChatModel,

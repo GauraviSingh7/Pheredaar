@@ -22,9 +22,9 @@ from __future__ import annotations
 import pytest
 from typer.testing import CliRunner
 
-from shipcheck import cli
-from shipcheck.models import Source
-from shipcheck.scanners.suite import RawOutput
+from pheredaar import cli
+from pheredaar.models import Source
+from pheredaar.scanners.suite import RawOutput
 
 runner = CliRunner()
 
@@ -181,6 +181,6 @@ def test_an_unknown_repo_name_is_an_error(tmp_path, monkeypatch):
 @pytest.mark.parametrize("source", list(Source))
 def test_every_scanner_source_has_a_parser_to_validate_with(source):
     """Guards the validation step above from silently skipping a scanner."""
-    from shipcheck.scanners.suite import PARSERS
+    from pheredaar.scanners.suite import PARSERS
 
     assert source in PARSERS

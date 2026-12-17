@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from shipcheck.config import REPO_LIMITS, RepoLimits
+from pheredaar.config import REPO_LIMITS, RepoLimits
 
 #: Directories that are never the repository's own source.
 _SKIP_DIRS = frozenset(

@@ -11,9 +11,9 @@ from pathlib import Path
 
 import typer
 
-from shipcheck.eval.loader import CorpusError, load_corpus
-from shipcheck.eval.report import render_markdown
-from shipcheck.eval.run import DEFAULT_LINE_TOLERANCE, run_eval
+from pheredaar.eval.loader import CorpusError, load_corpus
+from pheredaar.eval.report import render_markdown
+from pheredaar.eval.run import DEFAULT_LINE_TOLERANCE, run_eval
 
 app = typer.Typer(
     add_completion=False,
@@ -31,12 +31,12 @@ DEFAULT_RULES = Path("rules")
 # Trivy's vulnerability database is ~1.8 GB on disk. It lives outside the
 # repository on purpose: a cache that large inside a synced folder (OneDrive,
 # Dropbox) churns constantly, and it is not project content.
-DEFAULT_DB = Path.home() / ".cache" / "shipcheck" / "trivy-db"
+DEFAULT_DB = Path.home() / ".cache" / "pheredaar" / "trivy-db"
 # Model replies are cached outside the repository, next to the Trivy
 # database, for the same reason: it is machine state, not project content.
-DEFAULT_LLM_CACHE = Path.home() / ".cache" / "shipcheck" / "llm-responses.sqlite"
+DEFAULT_LLM_CACHE = Path.home() / ".cache" / "pheredaar" / "llm-responses.sqlite"
 DEFAULT_LOCK = Path("rules.lock")
-DEFAULT_CHECKOUT = Path(".shipcheck/rules-src")
+DEFAULT_CHECKOUT = Path(".pheredaar/rules-src")
 
 rules_app = typer.Typer(
     add_completion=False,
@@ -54,7 +54,7 @@ def build_suite(rules_dir: Path, db_dir: Path, *, scan_history: bool = False):
     clean bill of health produced by a typo. This is the one place CLI-supplied
     paths cross into argv, so it is the place to make them absolute.
     """
-    from shipcheck.scanners.suite import DockerScannerSuite
+    from pheredaar.scanners.suite import DockerScannerSuite
 
     return DockerScannerSuite(
         rules_dir=rules_dir.resolve(),
@@ -75,7 +75,7 @@ def rules_sync(
     so shipping them here would redistribute someone else's licensed work.
     Pinning the commit gives reproducibility without redistribution.
     """
-    from shipcheck.rules import RulesLockError, read_lock, sync_rules
+    from pheredaar.rules import RulesLockError, read_lock, sync_rules
 
     try:
         lock = read_lock(lock_file)
@@ -91,7 +91,7 @@ def rules_sync(
 
 @app.callback()
 def main() -> None:
-    """ShipCheck. Detection is deterministic; the LLM only triages, explains and
+    """Pheredaar. Detection is deterministic; the LLM only triages, explains and
     patches, and nothing is pushed without your approval."""
 
 
@@ -145,9 +145,9 @@ def eval_command(
     triage_model = None
     ledger = None
     if triage:
-        from shipcheck.llm.cache import CachedChatModel, ResponseCache
-        from shipcheck.llm.client import build_gemini
-        from shipcheck.llm.ledger import Ledger
+        from pheredaar.llm.cache import CachedChatModel, ResponseCache
+        from pheredaar.llm.client import build_gemini
+        from pheredaar.llm.ledger import Ledger
 
         try:
             triage_model = build_gemini()
@@ -234,7 +234,7 @@ def record_golden(
     golden file holding a crash's output looks exactly like evidence.
     Review a recording before committing it; a golden nobody read is not a test.
     """
-    from shipcheck.scanners.suite import PARSERS
+    from pheredaar.scanners.suite import PARSERS
 
     try:
         repos = load_corpus(corpus_dir=corpus, labels_dir=labels)

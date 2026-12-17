@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.eval.loader import CorpusRepo
-from shipcheck.models import Source
-from shipcheck.scanners.suite import DockerScannerSuite
+from pheredaar.eval.loader import CorpusRepo
+from pheredaar.models import Source
+from pheredaar.scanners.suite import DockerScannerSuite
 
 
 @pytest.fixture

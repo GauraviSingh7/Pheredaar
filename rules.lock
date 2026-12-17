@@ -5,7 +5,7 @@
 # licensed rule files into this repository would be redistributing them.
 # Fetching them at setup is the intended use and redistributes nothing.
 #
-# Reproducibility is preserved by pinning the commit: `shipcheck rules sync`
+# Reproducibility is preserved by pinning the commit: `pheredaar rules sync`
 # checks out exactly this revision, so the ruleset behind a benchmark number is
 # as fixed as the scanner image digest. Semgrep's own `--config=auto` would
 # fetch whatever the registry served that minute, over a network the scan phase

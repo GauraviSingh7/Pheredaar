@@ -17,7 +17,7 @@ anything unparseable. A patch whose blast radius is unknown must never read as
 
 import pytest
 
-from shipcheck.diff_paths import (
+from pheredaar.diff_paths import (
     added_lines,
     count_changed_lines,
     extract_touched_paths,

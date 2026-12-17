@@ -1,6 +1,6 @@
-# ShipCheck
+# Pheredaar
 
-ShipCheck finds security problems in Python repositories, explains them, writes fixes,
+Pheredaar finds security problems in Python repositories, explains them, writes fixes,
 verifies those fixes in a sandbox, and opens a pull request — only after you approve it.
 
 ## What this is, plainly
@@ -27,7 +27,7 @@ Target ecosystem: **Python repositories only** (Flask / FastAPI / Django).
 **Phase 1 complete.** Scan, dedupe and the eval harness work; no LLM is involved yet.
 
 Measured results live in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and are produced solely
-by the `shipcheck eval` command. **No number appears in this README that the eval harness has
+by the `pheredaar eval` command. **No number appears in this README that the eval harness has
 not measured.** Where a figure has not yet been measured, it says so.
 
 ### The Phase 1 baseline
@@ -56,7 +56,7 @@ flatters precision.
 
 | Phase | Scope |
 |---|---|
-| 1 | Eval corpus + labels, scan, dedupe, `shipcheck eval`. Raw scanner false-positive rate. No LLM. |
+| 1 | Eval corpus + labels, scan, dedupe, `pheredaar eval`. Raw scanner false-positive rate. No LLM. |
 | 2 | `triage` + `explain`. Measured precision lift over Phase 1. |
 | 3 | Docker sandbox, all six verify gates, the `bump` route end to end. |
 | 4 | The `patch` route, retry loop, GitHub App, PR opening. Dry-run first. |

@@ -27,8 +27,8 @@ import sqlite3
 import pytest
 from langchain_core.messages import HumanMessage
 
-from shipcheck.llm.cache import CachedChatModel, ResponseCache
-from shipcheck.llm.client import ScriptedChatModel
+from pheredaar.llm.cache import CachedChatModel, ResponseCache
+from pheredaar.llm.client import ScriptedChatModel
 
 
 @pytest.fixture
@@ -125,7 +125,7 @@ def test_a_different_prompt_does_reach_the_model(cache):
 
 
 def test_the_cache_survives_a_new_wrapper(cache):
-    """A rerun of `shipcheck eval` is a new process, which is the case that
+    """A rerun of `pheredaar eval` is a new process, which is the case that
     matters -- otherwise the cache saves nothing."""
     first = ScriptedChatModel(["cached reply"])
     CachedChatModel(inner=first, store=cache).invoke([HumanMessage("p")])

@@ -25,13 +25,13 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict
 
-from shipcheck.llm.client import (
+from pheredaar.llm.client import (
     ForbiddenModelCall,
     StructuredOutputError,
     validate_structured,
 )
-from shipcheck.llm.ledger import Ledger, usage_from_message
-from shipcheck.models import Finding, Route, Status
+from pheredaar.llm.ledger import Ledger, usage_from_message
+from pheredaar.models import Finding, Route, Status
 
 _OPEN = "<untrusted-repo-text>"
 _CLOSE = "</untrusted-repo-text>"
@@ -40,7 +40,7 @@ _CLOSE = "</untrusted-repo-text>"
 #: a real explanation, small enough that thirty of them is still a page.
 MAX_EXPLANATION_CHARS = 1200
 
-_TRUNCATION_NOTE = "\n\n[truncated by ShipCheck: the model's reply was longer than the limit]"
+_TRUNCATION_NOTE = "\n\n[truncated by Pheredaar: the model's reply was longer than the limit]"
 
 #: Markdown and HTML that would change how the rest of a PR body renders.
 #: Replaced rather than stripped, so a reviewer can see something was there.

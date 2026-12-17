@@ -17,9 +17,9 @@ Three choices are pinned here deliberately:
 
 import pytest
 
-from shipcheck.eval.loader import ExpectedFinding
-from shipcheck.eval.metrics import aggregate, score_repo
-from shipcheck.models import Severity, Source, make_finding
+from pheredaar.eval.loader import ExpectedFinding
+from pheredaar.eval.metrics import aggregate, score_repo
+from pheredaar.models import Severity, Source, make_finding
 
 
 def label(

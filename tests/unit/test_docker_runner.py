@@ -1,5 +1,5 @@
 """
-The sandbox is the only thing standing between ShipCheck and arbitrary code
+The sandbox is the only thing standing between Pheredaar and arbitrary code
 from an untrusted repository, so these tests assert the *constructed argv* and
 never execute anything. That keeps the entire security contract testable with
 no Docker engine, on every push, in seconds.
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from shipcheck.config import GITLEAKS_IMAGE, SEMGREP_IMAGE, TRIVY_IMAGE
-from shipcheck.scanners.docker_runner import (
+from pheredaar.config import GITLEAKS_IMAGE, SEMGREP_IMAGE, TRIVY_IMAGE
+from pheredaar.scanners.docker_runner import (
     ScanInvocation,
     UnsafeInvocation,
     build_argv,

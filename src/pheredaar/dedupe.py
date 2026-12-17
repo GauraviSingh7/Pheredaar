@@ -22,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from shipcheck.models import (
+from pheredaar.models import (
     SEVERITY_RANK,
     SOURCE_PRECEDENCE,
     Finding,

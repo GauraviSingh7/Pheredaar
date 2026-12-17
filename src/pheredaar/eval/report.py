@@ -9,9 +9,9 @@ purpose is numbers that were actually measured.
 
 from __future__ import annotations
 
-from shipcheck.config import ALL_IMAGES
-from shipcheck.eval.metrics import Scorecard
-from shipcheck.eval.run import EvalReport
+from pheredaar.config import ALL_IMAGES
+from pheredaar.eval.metrics import Scorecard
+from pheredaar.eval.run import EvalReport
 
 NOT_MEASURED = "not measured"
 
@@ -43,10 +43,10 @@ def render_markdown(report: EvalReport) -> str:
     lines: list[str] = []
     add = lines.append
 
-    add("# ShipCheck benchmarks")
+    add("# Pheredaar benchmarks")
     add("")
     add(
-        "Every number here was produced by `shipcheck eval` against the labelled "
+        "Every number here was produced by `pheredaar eval` against the labelled "
         "corpus in `tests/eval/`. Nothing in this file is estimated, and nothing "
         "is carried over from another tool's published figures."
     )
